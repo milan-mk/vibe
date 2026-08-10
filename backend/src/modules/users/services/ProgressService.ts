@@ -4121,9 +4121,13 @@ class ProgressService extends BaseService {
         cohortId,
       );
 
-    // Get user names for all enrolled students
+    // Get user names for all enrolled students (fetching only required name & email fields)
     const userIds = enrollments.map(e => e.userId?.toString());
-    const users = await this.userRepo.getUsersByIds(userIds);
+    const users = await this.userRepo.getUsersByIds(userIds, {
+      firstName: 1,
+      lastName: 1,
+      email: 1,
+    });
 
     const userMap = new Map();
     for (const user of users) {
@@ -4799,7 +4803,11 @@ class ProgressService extends BaseService {
 
     // Get user names for all enrolled students
     const userIds = enrollments.map(e => e.userId.toString());
-    const users = await this.userRepo.getUsersByIds(userIds);
+    const users = await this.userRepo.getUsersByIds(userIds, {
+      firstName: 1,
+      lastName: 1,
+      email: 1,
+    });
     if (!users || users.length === 0) {
       throw new BadRequestError(
         'No users found for the given course and version',

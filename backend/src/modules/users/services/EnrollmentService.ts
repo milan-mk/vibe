@@ -2073,8 +2073,9 @@ export class EnrollmentService extends BaseService {
       ? [await this.courseRepo.read(courseId)]
       : await this.courseRepo.getAllCourses();
 
-    if (!courses.length || courses.some(c => !c)) {
-      throw new Error('Course not found');
+    const validCourses = courses.filter((c): c is NonNullable<typeof c> => Boolean(c));
+    if (!validCourses.length) {
+      return { totalCount: 0, updatedCount: 0 };
     }
 
     const courseVersionIds = courses.flatMap(c =>

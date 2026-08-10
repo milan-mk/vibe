@@ -47,52 +47,26 @@ export class DeleteCronService extends BaseService {
   }
 
   public async scheduleProgressUpdateCron() {
-    // const courseVersionMap = [
-    //   { courseId: "6968e12cbf2860d6e39051ae", versionId: "6968e12cbf2860d6e39051af" },
-    //   {
-    //     courseId: "6970f87e30644cbc74b6714f", versionId:
-    //       "6970f87e30644cbc74b67150"
-    //   },
-
-    // ];
-
     cron.schedule('0 3 * * *', async () => {
-      console.log(
-        `⏰ Running parallel progress cron for ${/*courseVersionMap.length*/''} course versions`,
-      );
+      console.log('⏰ Running parallel progress cron for course versions');
+      try {
+        const response = await this.enrollmentService.bulkUpdateCompletedItemsCountParallelPerCourseVersion();
+        console.log(`🎉 Parallel progress cron completed \n
+            Total count : ${response.totalCount} \n
+            Updated count : ${response.updatedCount}`);
+      } catch (err: any) {
+        console.error('❌ Parallel progress cron failed:', err?.message || err);
+      }
     });
 
-    // const results = await Promise.allSettled(
-    //   courseVersionMap.map(({ courseId, versionId }) =>
-    //     this.enrollmentService.bulkUpdateCompletedItemsCountParallelPerCourseVersion(
-    //       courseId,
-    //       versionId,
-    //     ),
-    //   ),
-    // );
-    const response = await this.enrollmentService.bulkUpdateCompletedItemsCountParallelPerCourseVersion();
-    // results.forEach((result, index) => {
-    //   const { courseId, versionId } = courseVersionMap[index];
-
-    //   if (result.status === 'fulfilled') {
-    //     console.log(
-    //       `✅ Course ${courseId} | Version ${versionId} completed`,
-    //       `Total count:${result.value.totalCount}`, `Updated count:${result.value.updatedCount}`,
-    //     );
-    //   } else {
-    //     console.error(
-    //       `❌ Course ${courseId} | Version ${versionId} failed`,
-    //       result.reason?.message || result.reason,
-    //     );
-    //   }
-    // });
-
-    console.log(`🎉 Parallel progress cron completed \n
-        Total count : ${response.totalCount} \n
-        Updated count : ${response.updatedCount}`);
-    // });
-
-    // console.log('🗓️ Progress update cron scheduled (hourly, parallel)');
+    try {
+      const response = await this.enrollmentService.bulkUpdateCompletedItemsCountParallelPerCourseVersion();
+      console.log(`🎉 Initial progress update completed \n
+          Total count : ${response.totalCount} \n
+          Updated count : ${response.updatedCount}`);
+    } catch (err: any) {
+      console.warn('⚠️ Initial progress update skipped:', err?.message || err);
+    }
   }
 
 

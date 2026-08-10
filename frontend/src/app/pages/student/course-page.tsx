@@ -75,8 +75,8 @@ export default function CoursePage() {
     };
   }, []);
   const [attemptId, setAttemptId] = useState<string | null>(null);
-  // Dialog state for proctoring declaration
-  const [showProctorDialog, setShowProctorDialog] = useState(true);
+  // Dialog state for proctoring declaration (disabled per user request)
+  const [showProctorDialog, setShowProctorDialog] = useState(false);
   const { user } = useAuthStore();
   const router = useRouter();
   const currentCourse = useCourseStore((state) => state.currentCourse);
@@ -112,49 +112,16 @@ export default function CoursePage() {
   const isMobile = useIsMobile();
 
 
-  // Check for microphone and camera access, otherwise redirect to dashboard
+  // Check for media access; fails open so camera/mic is never required to start learning
   useEffect(() => {
     async function checkMediaPermissions() {
       try {
-        // Try to get both camera and microphone access
         const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        // Proctoring check: block virtual camera usage at session start
-        // This ensures user cannot enter course with spoofed camera
-        const violations = await runProctoringChecks(stream);
-
-        if (violations.length > 0) {
-          stream.getTracks().forEach(t => t.stop());
-
-          alert(violations[0].reason);
-
-          router.navigate({ to: "/student" });
-          return;
-        }
-        
         unRegisterStream("course-page-stream");
         registerStream("course-page-stream", stream);
         streamRef.current = stream;
       } catch (err) {
-        alert("Please allow camera and microphone access to continue. You will be redirected to the dashboard if access is denied.");
-        try {
-          const retryStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-          const violations = await runProctoringChecks(retryStream);
-          
-          if (violations.length > 0) {
-          retryStream.getTracks().forEach(t => t.stop());
-
-          alert(violations[0].reason);
-
-          router.navigate({ to: "/student" });
-          return;
-        }
-          
-          unRegisterStream("course-page-retrystream");
-          registerStream("course-page-retrystream", retryStream);
-          streamRef.current = retryStream;
-        } catch (err) {
-          router.navigate({ to: '/student' });
-        }
+        console.log("Webcam/Microphone skipped for course session.");
       }
     }
     if (consentSatisfied && !showProctorDialog && !allProctorsDisabled) {

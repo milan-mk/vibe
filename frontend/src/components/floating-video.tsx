@@ -1463,9 +1463,9 @@ const lastCalledRef = useRef<number>(0);
             onRecognitionResult={handleFaceRecognitionResult}
             onMismatchChange={handleFaceRecognitionMismatchChange}
             onMissingEmbedding={() => {
-              setPauseVid(true);
+              setPauseVid(false);
               setReadyToDetect(false);
-              setShowFaceRegisterModal(true);
+              setShowFaceRegisterModal(false);
             }}
             settings={{
               isFaceCountDetectionEnabled,

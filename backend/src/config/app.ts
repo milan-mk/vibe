@@ -36,9 +36,15 @@ export const appConfig = {
   firebase: {
     clientEmail: env('FIREBASE_CLIENT_EMAIL') || undefined,
     privateKey: env('FIREBASE_PRIVATE_KEY')?.replace(/\\n/g, '\n') || undefined,
-    projectId: env('FIREBASE_PROJECT_ID') || undefined,
-    apiKey: env('FIREBASE_API_KEY') || undefined,
-    storageBucket: env('FIREBASE_STORAGE_BUCKET') || 'vibe-aiserver-data',
+    projectId:
+      env('FIREBASE_PROJECT_ID') ||
+      env('VITE_FIREBASE_PROJECT_ID') ||
+      'vibe-22a1a',
+    apiKey: env('FIREBASE_API_KEY') || env('VITE_FIREBASE_API_KEY') || undefined,
+    storageBucket:
+      env('FIREBASE_STORAGE_BUCKET') ||
+      env('VITE_FIREBASE_STORAGE_BUCKET') ||
+      'vibe-22a1a.firebasestorage.app',
   },
   sentry: {
     dsn: env('SENTRY_DSN') || undefined,
